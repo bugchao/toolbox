@@ -1,8 +1,20 @@
-export default {
-  id: 'analog-clock',
-  name: '机械时钟',
-  description: '精美的机械表模拟，10种主题可选，支持全屏显示',
-  category: 'life',
-  tags: ['时钟', '机械表', '全屏', '主题'],
-  component: () => import('./src/AnalogClock'),
-}
+import { defineToolManifest } from '@toolbox/tool-registry'
+import { Watch } from 'lucide-react'
+
+export default defineToolManifest({
+  id: 'tool-analog-clock',
+  path: '/analog-clock',
+  namespace: 'toolAnalogClock',
+  mode: 'client',
+  categoryKey: 'life',
+  icon: Watch,
+  meta: {
+    zh: { title: '机械时钟', description: '机械表盘与主题时钟' },
+    en: { title: 'Analog Clock', description: 'Mechanical clock with themes' },
+  },
+  loadComponent: () => import('./src/AnalogClock'),
+  loadMessages: {
+    zh: () => import('./src/locales/zh.json'),
+    en: () => import('./src/locales/en.json'),
+  },
+})

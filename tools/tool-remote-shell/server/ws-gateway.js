@@ -10,8 +10,6 @@ const IDLE_MS = 15 * 60 * 1000;
 const CONNECT_WAIT_MS = 30 * 1000;
 
 function clientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length) return forwarded.split(',')[0].trim();
   return req.socket?.remoteAddress || 'unknown';
 }
 

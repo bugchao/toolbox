@@ -36,7 +36,9 @@
       "contextPage": "Page",
       "contextRoute": "Route",
       "contextUrl": "URL"
-    }
+    },
+    "toolLoadError": "The tool could not be loaded. Please try again.",
+    "retry": "Retry"
   },
   "nav": {
     "home": "Home",

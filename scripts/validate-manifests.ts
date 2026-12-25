@@ -44,6 +44,7 @@ const KNOWN_CATEGORIES = new Set([
   'query',
   'news',
   'security',
+  'social_game',
   'travel',
   'utils',
 ])
@@ -205,50 +206,35 @@ function checkRule1NavTitles(staticEntries: StaticEntry[]): void {
 // 规则 2 / 3：path 与 namespace 唯一
 // ------------------------------------------------------------
 function checkRule2And3Uniqueness(staticEntries: StaticEntry[], manifests: ManifestEntry[]): void {
-  const pathSeen = new Map<string, string[]>()
-  const nsSeen = new Map<string, string[]>()
-
-  for (const e of staticEntries) {
-    if (e.path) {
-      const arr = pathSeen.get(e.path) ?? []
-      arr.push(e.file)
-      pathSeen.set(e.path, arr)
-    }
-    if (e.i18nNamespace) {
-      const arr = nsSeen.get(e.i18nNamespace) ?? []
-      arr.push(e.file)
-      nsSeen.set(e.i18nNamespace, arr)
-    }
-  }
-  for (const m of manifests) {
-    if (m.path) {
-      const arr = pathSeen.get(m.path) ?? []
-      arr.push(m.file)
-      pathSeen.set(m.path, arr)
-    }
-    if (m.namespace) {
-      const arr = nsSeen.get(m.namespace) ?? []
-      arr.push(m.file)
-      nsSeen.set(m.namespace, arr)
+  // 导航和 manifest 可以描述同一工具，分别检查重复并校验显式 namespace。
+  const check = (entries: { file: string; path: string | null; namespace: string | null }[]) => {
+    for (const key of ['path', 'namespace'] as const) {
+      const seen = new Map<string, string>()
+      for (const entry of entries) {
+        const value = entry[key]
+        if (!value) continue
+        const previous = seen.get(value)
+        if (previous) violations.push({
+          rule: key === 'path' ? 'R2-path-unique' : 'R3-namespace-unique',
+          file: previous + ', ' + entry.file,
+          message: key + ' "' + value + '" 重复声明',
+        })
+        else seen.set(value, entry.file)
+      }
     }
   }
-
-  for (const [p, files] of pathSeen) {
-    if (files.length > 1) {
-      violations.push({
-        rule: 'R2-path-unique',
-        file: files.join(', '),
-        message: `路径 "${p}" 在多处声明：${files.length} 次`,
-      })
+  check(staticEntries.map(e => ({ file: e.file, path: e.path, namespace: e.i18nNamespace })))
+  check(manifests)
+  const byPath = new Map(manifests.map(m => [m.path, m]))
+  const namespaceOwners = new Map(manifests.filter(m => m.namespace).map(m => [m.namespace, m.path]))
+  for (const entry of staticEntries) {
+    const manifest = byPath.get(entry.path)
+    if (manifest && entry.i18nNamespace && entry.i18nNamespace !== manifest.namespace) {
+      violations.push({ rule: 'R3-namespace-match', file: entry.file, message: 'namespace 与 manifest 不一致：' + entry.path })
     }
-  }
-  for (const [ns, files] of nsSeen) {
-    if (files.length > 1) {
-      violations.push({
-        rule: 'R3-namespace-unique',
-        file: files.join(', '),
-        message: `namespace "${ns}" 在多处声明：${files.length} 次`,
-      })
+    if (entry.i18nNamespace && namespaceOwners.has(entry.i18nNamespace)
+      && namespaceOwners.get(entry.i18nNamespace) !== entry.path) {
+      violations.push({ rule: 'R3-namespace-owner', file: entry.file, message: 'namespace 属于其他工具：' + entry.i18nNamespace })
     }
   }
 }

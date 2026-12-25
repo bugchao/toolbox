@@ -1,3 +1,4 @@
+import { Home } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolMortgageCalcManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolMortgageCalcManifest = defineToolManifest({
   path: '/mortgage-calc',
   namespace: 'toolMortgageCalc',
   mode: 'client',
+  categoryKey: 'life',
+  icon: Home,
   meta: {
     zh: {
       title: '房贷计算器',

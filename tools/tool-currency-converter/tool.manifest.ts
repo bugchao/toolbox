@@ -1,3 +1,4 @@
+import { ArrowLeftRight } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolCurrencyConverterManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolCurrencyConverterManifest = defineToolManifest({
   path: '/currency-converter',
   namespace: 'toolCurrencyConverter',
   mode: 'client',
+  categoryKey: 'life',
+  icon: ArrowLeftRight,
   meta: {
     zh: {
       title: '汇率换算',

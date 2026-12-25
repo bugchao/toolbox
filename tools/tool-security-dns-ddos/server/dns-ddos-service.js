@@ -1,23 +1,17 @@
 import dns from 'dns'
 import { promisify } from 'util'
-import { exec } from 'child_process'
+import { normalizeDnsName, runDig } from '../../../packages/service-core/src/dns-command.js'
 
 const resolve4 = promisify(dns.resolve4)
 const resolveTxt = promisify(dns.resolveTxt)
 
-function execAsync(cmd) {
-  return new Promise((resolve) => {
-    exec(cmd, { timeout: 8000 }, (err, stdout) => resolve({ stdout: stdout || '', err }))
-  })
-}
-
 async function checkOpenRecursion(domain) {
   try {
     // 尝试使用目标域名NS作为递归服务器查询外部域名
-    const nsResult = await execAsync(`dig +short NS ${domain}`)
+    const nsResult = await runDig(['+short', 'NS', domain])
     const ns = nsResult.stdout.trim().split('\n')[0]?.trim()
     if (!ns) return { passed: true, detail: '无法获取 NS 服务器', amplification: 1 }
-    const test = await execAsync(`dig +short @${ns} google.com A +time=3`)
+    const test = await runDig(['+short', '@' + normalizeDnsName(ns), 'google.com', 'A', '+time=3'])
     const hasResult = test.stdout.trim().length > 0 && !test.stdout.includes('connection timed out')
     return {
       passed: !hasResult,
@@ -31,7 +25,7 @@ async function checkOpenRecursion(domain) {
 
 async function checkAnyAmplification(domain) {
   try {
-    const result = await execAsync(`dig +short ANY ${domain} @8.8.8.8`)
+    const result = await runDig(['+short', 'ANY', domain, '@8.8.8.8'])
     const lines = result.stdout.trim().split('\n').filter(Boolean)
     const factor = Math.min(lines.length * 3, 100)
     return {
@@ -57,7 +51,7 @@ async function checkTxtAmplification(domain) {
 
 async function checkRateLimit(domain) {
   try {
-    const nsResult = await execAsync(`dig +short NS ${domain} @8.8.8.8`)
+    const nsResult = await runDig(['+short', 'NS', domain, '@8.8.8.8'])
     const ns = nsResult.stdout.trim().split('\n')[0]?.trim()
     return {
       passed: true,
@@ -75,6 +69,7 @@ function calcRisk(checks) {
 }
 
 export async function checkDnsDdos(domain) {
+  domain = normalizeDnsName(domain)
   const [recursion, anyAmp, txtAmp, rateLimit] = await Promise.all([
     checkOpenRecursion(domain),
     checkAnyAmplification(domain),

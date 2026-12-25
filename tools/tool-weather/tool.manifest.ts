@@ -1,3 +1,4 @@
+import { CloudSun } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const weatherToolManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const weatherToolManifest = defineToolManifest({
   path: '/weather',
   namespace: 'toolWeather',
   mode: 'hybrid',
+  categoryKey: 'query',
+  icon: CloudSun,
   keywords: ['weather', 'forecast', '天气', '预报', '未来7天', '未来14天', '天气趋势'],
   meta: {
     zh: {

@@ -59,7 +59,7 @@ beforeAll(async () => {
     res.statusCode = 404;
     res.end();
   });
-  attachRemoteShellWebSocket(gateway, { config: readGateConfig({}) });
+  attachRemoteShellWebSocket(gateway, { config: readGateConfig({ REMOTE_SHELL_TOKEN: 'test-token' }) });
   await new Promise<void>((resolve) => {
     gateway.listen(0, '127.0.0.1', () => {
       gatewayPort = (gateway.address() as { port: number }).port;
@@ -106,6 +106,7 @@ function drive(
 
     const handle = openSession({
       wsPath: '/api/remote-shell/ws',
+      token: 'test-token',
       onData: (text) => {
         collected.data += text;
         if (stopWhen(collected)) finish();
@@ -173,6 +174,7 @@ describe('session.ts 打真实网关', () => {
       const timer = setTimeout(() => reject(new Error('建立会话超时')), 15_000);
       const handle = openSession({
         wsPath: '/api/remote-shell/ws',
+      token: 'test-token',
         onData: () => {},
         onEvent: (event) => {
           if (event.t === 'ready') {
@@ -200,6 +202,7 @@ describe('session.ts 打真实网关', () => {
       const timer = setTimeout(() => reject(new Error(`挂回超时；已收到=${data}`)), 15_000);
       const handle = openSession({
         wsPath: '/api/remote-shell/ws',
+      token: 'test-token',
         onData: (text) => {
           data += text;
           if (data.includes('welcome-banner')) {
@@ -237,6 +240,7 @@ describe('session.ts 打真实网关', () => {
       const timer = setTimeout(() => reject(new Error('建立会话超时')), 15_000);
       const handle = openSession({
         wsPath: '/api/remote-shell/ws',
+      token: 'test-token',
         onData: () => {},
         onEvent: (event) => {
           if (event.t === 'ready') {
@@ -255,6 +259,7 @@ describe('session.ts 打真实网关', () => {
       const timer = setTimeout(() => reject(new Error('等待 session_expired 超时')), 15_000);
       const handle = openSession({
         wsPath: '/api/remote-shell/ws',
+      token: 'test-token',
         onData: () => {},
         onEvent: (event) => {
           if (event.t === 'error') {
@@ -300,6 +305,7 @@ describe('session.ts 打真实网关', () => {
       const timer = setTimeout(() => reject(new Error('客户端卡死了：没有在超时内报错')), 5_000);
       const handle = openSession({
         wsPath: '/api/remote-shell/ws',
+      token: 'test-token',
         handshakeTimeoutMs: 300,
         onData: () => {},
         onEvent: (event) => {

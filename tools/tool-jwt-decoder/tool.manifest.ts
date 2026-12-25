@@ -1,3 +1,4 @@
+import { KeyRound } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolJwtDecoderManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolJwtDecoderManifest = defineToolManifest({
   path: '/jwt-decoder',
   namespace: 'toolJwtDecoder',
   mode: 'client',
+  categoryKey: 'dev',
+  icon: KeyRound,
   meta: {
     zh: {
       title: 'JWT 解析工具',

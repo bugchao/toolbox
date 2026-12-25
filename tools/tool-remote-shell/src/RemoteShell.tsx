@@ -16,10 +16,11 @@ import {
 
 interface GateStatus {
   requiresToken: boolean;
+  enabled: boolean;
   wsPath: string;
 }
 
-const DEFAULT_STATUS: GateStatus = { requiresToken: false, wsPath: '/api/remote-shell/ws' };
+const DEFAULT_STATUS: GateStatus = { requiresToken: true, enabled: false, wsPath: '/api/remote-shell/ws' };
 
 type VaultState = 'absent' | 'locked' | 'unlocked' | 'skipped';
 
@@ -158,7 +159,7 @@ const RemoteShell: React.FC = () => {
         if (alive) setStatus(data);
       })
       .catch(() => {
-        // 状态接口拿不到也不拦人：按「不需要口令」继续，连不上会在连接时报明确错误
+        // 状态接口不可用时保持关闭。
         if (alive) setStatus(DEFAULT_STATUS);
       })
       .finally(() => {
@@ -283,6 +284,10 @@ const RemoteShell: React.FC = () => {
         <Spinner />
       </div>
     );
+  }
+
+  if (!status.enabled) {
+    return <NoticeCard tone="info" title={t('title')} description={t('disabled')} />;
   }
 
   return (

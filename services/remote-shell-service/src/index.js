@@ -7,7 +7,7 @@ export const remoteShellService = defineServiceModule({
   name: 'Remote Shell Service',
   version: '1.0.0',
   kind: 'domain',
-  summary: 'WebSocket SSH terminal gateway. Set REMOTE_SHELL_TOKEN to require an access passphrase.',
+  summary: 'WebSocket SSH terminal gateway. Requires REMOTE_SHELL_TOKEN to enable access.',
   capabilities: ['remote-shell-ws'],
   routePrefixes: ['/api/remote-shell'],
 

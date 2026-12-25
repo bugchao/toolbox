@@ -19,7 +19,7 @@ interface ManifestToolRouteProps {
 const componentCache = new Map<string, ComponentType>()
 
 export function ManifestToolRoute({ manifest }: ManifestToolRouteProps) {
-  const { i18n } = useTranslation('common')
+  const { i18n, t } = useTranslation('common')
   const language = i18n.resolvedLanguage || i18n.language
   const locale = normalizeToolLocale(language)
   const [Component, setComponent] = useState<ComponentType | null>(
@@ -30,8 +30,13 @@ export function ManifestToolRoute({ manifest }: ManifestToolRouteProps) {
     return !!cached && i18n.hasResourceBundle(locale, manifest.namespace)
   })
 
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
   useEffect(() => {
     let active = true
+    setFailed(false)
+    setReady(false)
 
     const nsReady = i18n.hasResourceBundle(locale, manifest.namespace)
     const cached = componentCache.get(manifest.id)
@@ -44,7 +49,7 @@ export function ManifestToolRoute({ manifest }: ManifestToolRouteProps) {
 
     const loadNs = nsReady
       ? Promise.resolve()
-      : ensureToolNamespace(i18n, manifest, language).catch(() => {})
+      : ensureToolNamespace(i18n, manifest, language)
 
     const loadComp = cached
       ? Promise.resolve(cached)
@@ -59,12 +64,18 @@ export function ManifestToolRoute({ manifest }: ManifestToolRouteProps) {
         }
       })
       .catch(() => {
-        if (active) setReady(true)
+        if (active) setFailed(true)
       })
 
     return () => { active = false }
-  }, [i18n, language, locale, manifest])
+  }, [i18n, language, locale, manifest, attempt])
 
+  if (failed) return (
+    <div role="alert" className="flex min-h-[200px] flex-col items-center justify-center gap-3">
+      <p>{t('toolLoadError')}</p>
+      <button type="button" className="underline" onClick={() => setAttempt(n => n + 1)}>{t('retry')}</button>
+    </div>
+  )
   if (!ready || !Component) return <RouteLoading />
 
   return <Component />

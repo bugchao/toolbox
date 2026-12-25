@@ -1,18 +1,12 @@
 import dns from 'dns'
 import { promisify } from 'util'
-import { exec } from 'child_process'
+import { normalizeDnsName, runDig } from '../../../packages/service-core/src/dns-command.js'
 
 const resolve4 = promisify(dns.resolve4)
 
-function execAsync(cmd) {
-  return new Promise(resolve => {
-    exec(cmd, { timeout: 8000 }, (err, stdout) => resolve(stdout || ''))
-  })
-}
-
 async function resolveWith(domain, server) {
   try {
-    const result = await execAsync(`dig +short A ${domain} @${server} +time=3`)
+    const result = (await runDig(['+short', 'A', domain, '@' + server, '+time=3'])).stdout
     return result.trim().split('\n').filter(l => /^\d+\.\d+\.\d+\.\d+$/.test(l))
   } catch { return [] }
 }
@@ -26,6 +20,7 @@ const KNOWN_HIJACK_IPS = [
 ]
 
 export async function checkDomainHijack(domain) {
+  domain = normalizeDnsName(domain)
   const DNS_SERVERS = [
     { name: '系统 DNS', server: null },
     { name: 'Google (8.8.8.8)', server: '8.8.8.8' },

@@ -1,6 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { exec } from 'node:child_process'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { createAsyncCache } from './async-cache.js'
 import { defineServiceModule } from '@toolbox/service-core'
 
 function readNewsFallback(rootDir) {
@@ -33,28 +37,28 @@ export const contentService = defineServiceModule({
   async register(app, context) {
     const { rootDir } = context
 
-    app.get('/api/news', (req, res) => {
-      const crawlerPath = path.join(rootDir, 'crawler', 'news_crawler.ts')
-      const outputPath = '/tmp/news.json'
+    const execute = promisify(execFile)
+    const require = createRequire(import.meta.url)
+    const getNews = createAsyncCache(async () => {
+      const directory = await fs.promises.mkdtemp(path.join(tmpdir(), 'toolbox-news-'))
+      try {
+        const outputPath = path.join(directory, 'news.json')
+        const crawlerPath = path.join(rootDir, 'crawler', 'news_crawler.ts')
+        await execute(process.execPath, ['--import', require.resolve('tsx'), crawlerPath, '--output', outputPath],
+          { cwd: rootDir, timeout: 120000, maxBuffer: 1024 * 1024 })
+        return JSON.parse(await fs.promises.readFile(outputPath, 'utf8'))
+      } finally {
+        await fs.promises.rm(directory, { recursive: true, force: true })
+      }
+    }, 5 * 60 * 1000)
 
-      exec(
-        `npx tsx "${crawlerPath}" --output ${outputPath}`,
-        { cwd: rootDir },
-        (error) => {
-          if (error) {
-            console.error('爬虫执行错误:', error.message)
-            res.json(readNewsFallback(rootDir))
-            return
-          }
-
-          try {
-            const news = JSON.parse(fs.readFileSync(outputPath, 'utf-8'))
-            res.json(news)
-          } catch {
-            res.json(readNewsFallback(rootDir))
-          }
-        }
-      )
+    app.get('/api/news', async (req, res) => {
+      try {
+        res.json(await getNews())
+      } catch (error) {
+        console.error('爬虫执行错误:', error.message)
+        res.json(readNewsFallback(rootDir))
+      }
     })
   },
 })

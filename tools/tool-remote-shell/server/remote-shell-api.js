@@ -7,6 +7,7 @@ const STATUS_PATH = '/api/remote-shell/status';
 function statusPayload(config) {
   return {
     requiresToken: config.requiresToken,
+    enabled: config.enabled,
     wsPath: WS_PATH,
   };
 }

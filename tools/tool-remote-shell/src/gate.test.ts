@@ -4,26 +4,21 @@ import { GATE_BAD_TOKEN, checkGate, readGateConfig } from '../server/gate.js';
 import { createLimiter } from '../server/limits.js';
 
 describe('访问门禁', () => {
-  it('未设 TOKEN：开箱即用，不拦任何人', () => {
-    const config = readGateConfig({});
-    expect(config.requiresToken).toBe(false);
-    expect(checkGate(config, undefined)).toEqual({ ok: true });
-    expect(checkGate(config, 'whatever')).toEqual({ ok: true });
+  it('未设置或仅设置空白口令时拒绝连接', () => {
+    for (const env of [{}, { REMOTE_SHELL_TOKEN: '   ' }]) {
+      const config = readGateConfig(env);
+      expect(config.enabled).toBe(false);
+      expect(checkGate(config, undefined)).toMatchObject({ ok: false, code: 'disabled' });
+    }
   });
 
-  it('设了 TOKEN：口令对才放行', () => {
+  it('设了 TOKEN：口令正确才放行', () => {
     const config = readGateConfig({ REMOTE_SHELL_TOKEN: 's3cret' });
-    expect(config.requiresToken).toBe(true);
+    expect(config.enabled).toBe(true);
     expect(checkGate(config, 's3cret')).toEqual({ ok: true });
-    expect(checkGate(config, 'nope')).toMatchObject({ ok: false, code: GATE_BAD_TOKEN });
-    expect(checkGate(config, '')).toMatchObject({ ok: false, code: GATE_BAD_TOKEN });
-    expect(checkGate(config, undefined)).toMatchObject({ ok: false, code: GATE_BAD_TOKEN });
-  });
-
-  it('只有空白的 TOKEN 等于没设，不会变成「口令是空格」这种半开状态', () => {
-    const config = readGateConfig({ REMOTE_SHELL_TOKEN: '   ' });
-    expect(config.requiresToken).toBe(false);
-    expect(checkGate(config, undefined)).toEqual({ ok: true });
+    for (const token of ['nope', '', undefined]) {
+      expect(checkGate(config, token)).toMatchObject({ ok: false, code: GATE_BAD_TOKEN });
+    }
   });
 
   it('长度不同的 token 不会让定长比较抛错', () => {

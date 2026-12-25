@@ -136,41 +136,16 @@ function handshake(url: string): Promise<string> {
   });
 }
 
-describe('零配置：一个环境变量都不设也能连', () => {
+describe('未配置口令时关闭远程终端', () => {
   let gateway: Awaited<ReturnType<typeof startGateway>>;
-
-  beforeAll(async () => {
-    gateway = await startGateway({});
-  });
+  beforeAll(async () => { gateway = await startGateway({}); });
   afterAll(() => gateway?.close());
 
-  it('status 只报 requiresToken 与 wsPath', async () => {
-    const status = await fetch(`http://127.0.0.1:${gateway.port}/api/remote-shell/status`).then((r) => r.json());
-    expect(status).toEqual({ requiresToken: false, wsPath: '/api/remote-shell/ws' });
+  it('状态显示关闭，握手拒绝', async () => {
+    const status = await fetch(`http://127.0.0.1:${gateway.port}/api/remote-shell/status`).then(r => r.json());
+    expect(status).toEqual({ requiresToken: true, enabled: false, wsPath: '/api/remote-shell/ws' });
+    await expect(handshake(`ws://127.0.0.1:${gateway.port}/api/remote-shell/ws`)).resolves.toBe('http-403');
   });
-
-  it('不带口令即可完成握手', async () => {
-    await expect(handshake(`ws://127.0.0.1:${gateway.port}/api/remote-shell/ws`)).resolves.toBe('opened');
-  });
-
-  it('首连交出指纹，确认后连上并打通 stdin/stdout', async () => {
-    const url = `ws://127.0.0.1:${gateway.port}/api/remote-shell/ws`;
-
-    const first = await runSession(url);
-    expect(first.hostkey).toMatch(/^SHA256:/);
-
-    const session = await runSession(url, { knownFingerprint: first.hostkey as string });
-    expect(session.ready).toBe(true);
-    expect(session.out).toContain('welcome-banner');
-    expect(session.out).toContain('you-typed:hello-ssh');
-  }, 30_000);
-
-  it('连内网地址（127.0.0.1）不再被拦', async () => {
-    const url = `ws://127.0.0.1:${gateway.port}/api/remote-shell/ws`;
-    const first = await runSession(url);
-    const session = await runSession(url, { knownFingerprint: first.hostkey as string });
-    expect(session.error).toBeUndefined();
-  }, 30_000);
 });
 
 describe('设了 REMOTE_SHELL_TOKEN：陌生人进不来', () => {
@@ -185,6 +160,7 @@ describe('设了 REMOTE_SHELL_TOKEN：陌生人进不来', () => {
   it('status 报告 requiresToken:true 且不泄漏口令本身', async () => {
     const status = await fetch(`http://127.0.0.1:${gateway.port}/api/remote-shell/status`).then((r) => r.json());
     expect(status.requiresToken).toBe(true);
+    expect(status.enabled).toBe(true);
     expect(JSON.stringify(status)).not.toContain('integration-token');
   });
 

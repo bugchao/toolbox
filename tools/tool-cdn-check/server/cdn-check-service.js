@@ -1,3 +1,4 @@
+import { normalizeDnsName, runDig } from '../../../packages/service-core/src/dns-command.js'
 import dns from 'dns'
 import https from 'https'
 import http from 'http'
@@ -67,6 +68,7 @@ function fetchHeaders(domain) {
 }
 
 export async function checkCdn(domain) {
+  domain = normalizeDnsName(domain)
   const [cnameChain, ips, headers] = await Promise.all([
     getAllCnames(domain),
     resolve4(domain).catch(() => []),
@@ -108,13 +110,9 @@ export async function checkCdn(domain) {
 
   let dnsLookupTtl = null
   try {
-    const { exec } = await import('child_process')
-    const { promisify } = await import('util')
-    const execAsync = promisify(exec)
-    const result = await execAsync(`dig +short ${domain} A | head -1`)
-    // TTL via dig
-    const ttlResult = await execAsync(`dig ${domain} A +noall +answer | awk '{print $2}' | head -1`)
-    dnsLookupTtl = parseInt(ttlResult.stdout.trim()) || null
+    const result = await runDig([domain, 'A', '+noall', '+answer'])
+    const answer = result.stdout.split('\n').find(line => /\sIN\s+A\s/.test(line))
+    dnsLookupTtl = answer ? Number(answer.trim().split(/\s+/)[1]) || null : null
   } catch {}
 
   const providerNames = {

@@ -69,10 +69,7 @@ const BaseConverter = lazy(() => import('@toolbox/tool-base-converter'))
 const RapidTables = lazy(() => import('@toolbox/tool-rapid-tables'))
 const WordCount = lazy(() => import('@toolbox/tool-word-count'))
 const PomodoroPro = lazy(() => import('@toolbox/tool-pomodoro-pro'))
-const AnalogClock = lazy(() => import('@toolbox/tool-analog-clock'))
 const InvestmentSim = lazy(() => import('@toolbox/tool-investment-sim'))
-const AiTokenCost = lazy(() => import('@toolbox/tool-ai-token-cost'))
-const ProxySpeedTest = lazy(() => import('@toolbox/tool-proxy-speed-test'))
 const TravelCostEstimate = lazy(() => import('@toolbox/tool-travel-cost-estimate'))
 const MultiCityRoute = lazy(() => import('@toolbox/tool-multi-city-route'))
 const VisaInfo = lazy(() => import('@toolbox/tool-visa-info'))
@@ -501,7 +498,6 @@ function App() {
           <Route path="/rapid-tables" element={<RapidTables />} />
           <Route path="/wooden-fish" element={<ElectronicWoodenFish />} />
           <Route path="/life-progress" element={<LifeProgressBar />} />
-          <Route path="/analog-clock" element={<AnalogClock />} />
           <Route path="/meeting-minutes" element={<MeetingMinutes />} />
           <Route path="/ui-generator" element={<UIGenerator />} />
           <Route path="/ppt-generator" element={<PptGenerator />} />
@@ -531,8 +527,6 @@ function App() {
           <Route path="/word-count" element={<WordCount />} />
           <Route path="/pomodoro-pro" element={<PomodoroPro />} />
           <Route path="/investment-sim" element={<InvestmentSim />} />
-          <Route path="/ai-token-cost" element={<AiTokenCost />} />
-          <Route path="/proxy-speed-test" element={<ProxySpeedTest />} />
           <Route path="/travel-cost-estimate" element={<TravelCostEstimate />} />
           <Route path="/multi-city-route" element={<MultiCityRoute />} />
           <Route path="/visa-info" element={<VisaInfo />} />

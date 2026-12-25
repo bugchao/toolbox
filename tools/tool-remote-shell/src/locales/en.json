@@ -81,5 +81,6 @@
     "remote_closed": "The remote end closed the session",
     "idle_timeout": "Idle timeout — connection closed",
     "ssh closed": "Connection closed"
-  }
+  },
+  "disabled": "Remote terminal is disabled. Configure REMOTE_SHELL_TOKEN on the server to enable it."
 }

@@ -1,3 +1,4 @@
+import { Flame } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolCalorieCalcManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolCalorieCalcManifest = defineToolManifest({
   path: '/calorie-calc',
   namespace: 'toolCalorieCalc',
   mode: 'client',
+  categoryKey: 'life',
+  icon: Flame,
   meta: {
     zh: {
       title: '卡路里估算',

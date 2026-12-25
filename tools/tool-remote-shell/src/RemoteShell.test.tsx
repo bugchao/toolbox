@@ -167,16 +167,16 @@ describe('RemoteShell 首次连接（TOFU）', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ requiresToken: false, wsPath: '/api/remote-shell/ws' }),
+        json: async () => ({ requiresToken: false, enabled: true, wsPath: '/api/remote-shell/ws' }),
       }),
     );
   });
 
-  it('状态接口挂了也照样能连——默认可用，不因为拿不到状态就把功能锁死', async () => {
+  it('状态接口不可用时关闭连接入口', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     renderTool();
-    const ws = await connectTo('example.com', { skipVault: true });
-    expect(ws.url).toContain('/api/remote-shell/ws');
+    expect(await screen.findByText('远程终端未启用，请在服务端配置 REMOTE_SHELL_TOKEN。')).toBeInTheDocument();
+    expect(FakeWebSocket.instances).toHaveLength(0);
   });
 
   it('未记录过的主机：弹出指纹确认，且首帧不带 knownFingerprint', async () => {
@@ -286,7 +286,7 @@ describe('多终端标签页', () => {
       'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ requiresToken: false, wsPath: '/api/remote-shell/ws' }),
+        json: async () => ({ requiresToken: false, enabled: true, wsPath: '/api/remote-shell/ws' }),
       }),
     );
   });

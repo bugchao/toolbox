@@ -81,5 +81,6 @@
     "remote_closed": "远端已关闭会话",
     "idle_timeout": "空闲超时，连接已断开",
     "ssh closed": "连接已关闭"
-  }
+  },
+  "disabled": "远程终端未启用，请在服务端配置 REMOTE_SHELL_TOKEN。"
 }

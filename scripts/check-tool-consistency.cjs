@@ -195,12 +195,7 @@ if (overlappedRoutes.length > 0) {
   )
 }
 
-for (const entry of configEntries) {
-  const manifest = manifestByPath.get(entry.path)
-  if (manifest && !entry.i18nNamespace) {
-    warnings.push(`manifest 工具缺少导航 i18nNamespace 配置 ${entry.path} (${entry.file})`)
-  }
-}
+// manifest 的 namespace 由导航运行时统一补充，显式配置不一致仍会报错。
 
 if (validCategoryKeys) {
   for (const entry of manifestEntries) {

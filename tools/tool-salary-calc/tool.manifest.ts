@@ -1,3 +1,4 @@
+import { DollarSign } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolSalaryCalcManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolSalaryCalcManifest = defineToolManifest({
   path: '/salary-calc',
   namespace: 'toolSalaryCalc',
   mode: 'client',
+  categoryKey: 'life',
+  icon: DollarSign,
   meta: {
     zh: {
       title: '工资税后计算器',

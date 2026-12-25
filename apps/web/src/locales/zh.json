@@ -36,7 +36,9 @@
       "contextPage": "页面",
       "contextRoute": "路径",
       "contextUrl": "链接"
-    }
+    },
+    "toolLoadError": "工具加载失败，请重试。",
+    "retry": "重试"
   },
   "nav": {
     "home": "首页",

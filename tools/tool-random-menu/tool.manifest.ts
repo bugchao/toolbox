@@ -1,3 +1,4 @@
+import { UtensilsCrossed } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolRandomMenuManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolRandomMenuManifest = defineToolManifest({
   path: '/random-menu',
   namespace: 'toolRandomMenu',
   mode: 'client',
+  categoryKey: 'life',
+  icon: UtensilsCrossed,
   meta: {
     zh: {
       title: '随机菜单生成器',

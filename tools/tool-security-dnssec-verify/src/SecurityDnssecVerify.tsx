@@ -73,8 +73,8 @@ export function SecurityDnssecVerify() {
 
   return (
     <div className="max-w-2xl mx-auto p-6 space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">DNSSEC 签名验证</h1>
-      <p className="text-gray-500 dark:text-gray-400">验证域名 DNSSEC 信任链完整性，检测签名有效性和密钥配置</p>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">DNSSEC 验证状态</h1>
+      <p className="text-gray-500 dark:text-gray-400">查询公共递归解析器报告的验证状态及密钥记录。</p>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 space-y-4">
         <div className="flex gap-3">
@@ -94,7 +94,7 @@ export function SecurityDnssecVerify() {
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
           <div className="inline-flex items-center gap-3 text-gray-500">
             <Spinner size="md" className="text-indigo-500" />
-            正在验证 DNSSEC 信任链...
+            正在查询 DNSSEC 状态...
           </div>
         </div>
       )}
@@ -121,7 +121,7 @@ export function SecurityDnssecVerify() {
 
             {/* 信任链 - 仿 DNSViz 分层展示 */}
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
-              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">信任链验证（Root → TLD → Domain）</h2>
+              <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">解析器与域名记录</h2>
               <div className="space-y-2">
                 {result.chain.map((node, i) => (
                   <div key={i}>

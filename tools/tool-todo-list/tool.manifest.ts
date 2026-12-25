@@ -1,3 +1,4 @@
+import { ListTodo } from 'lucide-react'
 import { defineToolManifest } from '@toolbox/tool-registry'
 
 const toolTodoListManifest = defineToolManifest({
@@ -5,6 +6,8 @@ const toolTodoListManifest = defineToolManifest({
   path: '/todo-list',
   namespace: 'toolTodoList',
   mode: 'client',
+  categoryKey: 'life',
+  icon: ListTodo,
   meta: {
     zh: {
       title: '待办清单',

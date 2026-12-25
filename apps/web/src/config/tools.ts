@@ -69,8 +69,13 @@ function dedupeToolsByPath(tools: ToolEntry[]): ToolEntry[] {
   })
 }
 
+const manifestByPath = new Map(allManifests.map(manifest => [manifest.path, manifest]))
+
 export const TOOLS: ToolEntry[] = dedupeToolsByPath([
-  ..._staticTools,
+  ..._staticTools.map(tool => ({
+    ...tool,
+    i18nNamespace: manifestByPath.get(tool.path)?.namespace ?? tool.i18nNamespace,
+  })),
   ..._manifestTools,
 ])
 

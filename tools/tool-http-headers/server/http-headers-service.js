@@ -1,3 +1,4 @@
+import { resolvePublicUrl } from '../../../packages/service-core/src/public-url.js'
 import https from 'https';
 import http from 'http';
 import { URL } from 'url';
@@ -25,81 +26,44 @@ function calcSecurityScore(headers) {
 /**
  * 发起 HTTP 请求并获取响应头
  */
-function fetchHeaders(targetUrl, maxRedirects = 5) {
-  return new Promise((resolve, reject) => {
-    const redirectChain = [];
-    let redirectCount = 0;
-
-    function doRequest(url) {
-      let parsed;
-      try {
-        parsed = new URL(url);
-      } catch (e) {
-        return reject(new Error('无效的 URL'));
-      }
-
-      const isHttps = parsed.protocol === 'https:';
-      const lib = isHttps ? https : http;
-      const startTime = Date.now();
-
-      const options = {
-        hostname: parsed.hostname,
-        port: parsed.port || (isHttps ? 443 : 80),
-        path: parsed.pathname + parsed.search,
-        method: 'HEAD',
-        timeout: 8000,
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; Toolbox-HeaderChecker/1.0)'
-        },
-        rejectUnauthorized: false,
-      };
-
-      const req = lib.request(options, (res) => {
-        const responseTime = Date.now() - startTime;
-        const statusCode = res.statusCode;
-        const headers = res.headers;
-
-        // 处理重定向
-        if ([301, 302, 303, 307, 308].includes(statusCode) && headers.location) {
-          if (redirectCount >= maxRedirects) {
-            return reject(new Error('重定向次数过多'));
-          }
-          redirectChain.push(url);
-          redirectCount++;
-          const nextUrl = headers.location.startsWith('http')
-            ? headers.location
-            : `${parsed.protocol}//${parsed.host}${headers.location}`;
-          return doRequest(nextUrl);
-        }
-
-        redirectChain.push(url);
-
-        resolve({
-          url,
-          statusCode,
-          statusText: getStatusText(statusCode),
-          responseTime,
-          headers,
-          redirectChain: redirectChain.length > 1 ? redirectChain : undefined,
-          securityScore: calcSecurityScore(headers),
-          timestamp: new Date().toISOString(),
-        });
-      });
-
-      req.on('timeout', () => {
-        req.destroy();
-        reject(new Error('请求超时'));
-      });
-
-      req.on('error', (err) => {
-        reject(new Error(`请求失败: ${err.message}`));
-      });
-
-      req.end();
+async function fetchHeaders(targetUrl, maxRedirects = 5) {
+  const redirectChain = []
+  let current = targetUrl
+  for (let count = 0; count <= maxRedirects; count++) {
+    const { url, hostname, address, family } = await resolvePublicUrl(current)
+    const lib = url.protocol === 'https:' ? https : http
+    const start = Date.now()
+    const response = await new Promise((resolve, reject) => {
+      const req = lib.request({
+        hostname, port: url.port || undefined, path: url.pathname + url.search,
+        method: 'HEAD', timeout: 8000, family,
+        // 连接时使用已校验的地址，避免 DNS 再解析。
+        lookup: (_host, options, callback) => options.all
+          ? callback(null, [{ address, family }])
+          : callback(null, address, family),
+        headers: { 'User-Agent': 'Toolbox-HeaderChecker/1.0' },
+      }, res => {
+        res.resume()
+        resolve({ statusCode: res.statusCode, headers: res.headers })
+      })
+      req.on('timeout', () => req.destroy(new Error('请求超时')))
+      req.on('error', reject)
+      req.end()
+    })
+    redirectChain.push(url.href)
+    if ([301, 302, 303, 307, 308].includes(response.statusCode) && response.headers.location) {
+      if (count === maxRedirects) throw new Error('重定向次数过多')
+      current = new URL(response.headers.location, url).href
+      continue
     }
-
-    doRequest(targetUrl);
-  });
+    return {
+      url: url.href, ...response, statusText: getStatusText(response.statusCode),
+      responseTime: Date.now() - start,
+      redirectChain: redirectChain.length > 1 ? redirectChain : undefined,
+      securityScore: calcSecurityScore(response.headers), timestamp: new Date().toISOString(),
+    }
+  }
+  throw new Error('重定向次数过多')
 }
 
 function getStatusText(code) {

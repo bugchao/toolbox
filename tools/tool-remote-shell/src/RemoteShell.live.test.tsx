@@ -90,13 +90,13 @@ beforeAll(async () => {
   gateway = http.createServer((req, res) => {
     if (req.url === '/api/remote-shell/status') {
       res.setHeader('Content-Type', 'application/json');
-      res.end(JSON.stringify({ requiresToken: false, wsPath: '/api/remote-shell/ws' }));
+      res.end(JSON.stringify({ requiresToken: true, enabled: true, wsPath: '/api/remote-shell/ws' }));
       return;
     }
     res.statusCode = 404;
     res.end();
   });
-  attachRemoteShellWebSocket(gateway, { config: readGateConfig({}) });
+  attachRemoteShellWebSocket(gateway, { config: readGateConfig({ REMOTE_SHELL_TOKEN: 'test-token' }) });
   await new Promise<void>((resolve) => {
     gateway.listen(0, '127.0.0.1', () => {
       gatewayPort = (gateway.address() as { port: number }).port;
@@ -115,7 +115,7 @@ beforeAll(async () => {
     'fetch',
     vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ requiresToken: false, wsPath: '/api/remote-shell/ws' }),
+      json: async () => ({ requiresToken: true, enabled: true, wsPath: '/api/remote-shell/ws' }),
     }),
   );
 }, 30_000);
@@ -155,7 +155,8 @@ describe('整条链路：真 UI → 真 session.ts → 真网关 → 真 SSH', (
     const portInput = screen.getByDisplayValue('22');
     fireEvent.change(portInput, { target: { value: String(sshPort) } });
     const passwords = document.querySelectorAll('input[type="password"]');
-    fireEvent.change(passwords[passwords.length - 1], { target: { value: PASSWORD } });
+    fireEvent.change(passwords[0], { target: { value: PASSWORD } });
+    fireEvent.change(passwords[passwords.length - 1], { target: { value: 'test-token' } });
 
     fireEvent.click(screen.getByText('连接'));
 
